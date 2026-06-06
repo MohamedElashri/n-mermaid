@@ -1,37 +1,43 @@
-# Mermaid Diagram Viewer
+# N-Mermaid
 
-A simple, client-side Mermaid diagram viewer with export capabilities. This web application allows you to create, preview, and export Mermaid diagrams to PNG and PDF formats.
+N-Mermaid is a static, browser-only Mermaid editor and viewer. It renders diagrams locally, stores your draft in the browser, and exports diagrams without a backend or build step.
 
 ## Features
 
-- Live preview of Mermaid diagrams
-- Export diagrams to PNG
-- Export diagrams to PDF
-- Minimal, clean interface using Tailwind CSS
-- Completely client-side (no server required)
+- Self-hosted Mermaid runtime pinned to `11.15.0`
+- Live or manual rendering
+- Mermaid theme and look controls
+- Built-in examples for common diagram types
+- SVG and PNG export through browser APIs
+- PDF output through the browser print dialog
+- Source open, copy, and download actions
+- Completely client-side
 
 ## Usage
 
 A hosted version of the application is available at [https://melashri.net/n-mermaid](https://melashri.net/n-mermaid).
 
-To use the application locally, follow these steps:
+To use the application locally:
 
 1. Clone the repository: `git clone https://github.com/MohamedElashri/n-mermaid.git`
-2. Open the `index.html` file in your web browser
-3. Enter your Mermaid diagram code in the left panel
-4. Click "Update Diagram" to see the preview
-5. Use the export buttons to save your diagram as PNG or PDF
+2. Open `index.html` in your browser
 
-## Dependencies
+No install step is required.
 
-The application uses the following CDN-hosted libraries:
+## Hosting
 
-- Mermaid.js (v10.8.0) - For diagram rendering
-- Tailwind CSS - For styling
-- html2canvas (v1.4.1) - For PNG export
-- jsPDF (v2.5.1) - For PDF export
+The app is ready for GitHub Pages because it is plain HTML, CSS, and JavaScript. Serve the repository root as the Pages source.
 
-No installation is required as all dependencies are loaded via CDN.
+## Runtime
+
+The only vendored JavaScript runtime is Mermaid:
+
+- `assets/js/vendor/mermaid.min.js` - Mermaid `11.15.0`
+
+The UI and export logic are implemented in:
+
+- `assets/css/styles.css`
+- `assets/js/app.js`
 
 ## Contributing
 
