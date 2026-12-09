@@ -11,8 +11,8 @@
     <meta name="publisher" content="Mohamed Elashri">
     <meta name="robots" content="index, follow">
     <meta name="application-name" content="N-Mermaid">
-    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#191b21" media="(prefers-color-scheme: dark)">
     <link rel="canonical" href="https://melashri.net/n-mermaid/">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <meta property="og:title" content="N-Mermaid - Mermaid Diagram Editor">
@@ -52,239 +52,165 @@
 </head>
 <body>
     <svg aria-hidden="true" class="icon-sprite" xmlns="http://www.w3.org/2000/svg">
-        <symbol id="icon-alert" viewBox="0 0 24 24">
-            <path d="M10.4 3.6 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.6 3.6a2 2 0 0 0-3.2 0Z"></path>
-            <path d="M12 9v4"></path>
-            <path d="M12 17h.01"></path>
-        </symbol>
-        <symbol id="icon-check" viewBox="0 0 24 24">
-            <path d="m20 6-11 11-5-5"></path>
-        </symbol>
-        <symbol id="icon-copy" viewBox="0 0 24 24">
-            <path d="M8 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z"></path>
-            <path d="M16 8V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"></path>
-        </symbol>
-        <symbol id="icon-download" viewBox="0 0 24 24">
-            <path d="M12 3v12"></path>
-            <path d="m7 10 5 5 5-5"></path>
-            <path d="M5 21h14"></path>
-        </symbol>
         <symbol id="icon-file" viewBox="0 0 24 24">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path>
-            <path d="M14 2v6h6"></path>
-        </symbol>
-        <symbol id="icon-fit" viewBox="0 0 24 24">
-            <path d="M3 9V5a2 2 0 0 1 2-2h4"></path>
-            <path d="M21 9V5a2 2 0 0 0-2-2h-4"></path>
-            <path d="M21 15v4a2 2 0 0 1-2 2h-4"></path>
-            <path d="M3 15v4a2 2 0 0 0 2 2h4"></path>
-        </symbol>
-        <symbol id="icon-image" viewBox="0 0 24 24">
-            <path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"></path>
-            <path d="m21 15-5-5L5 21"></path>
-            <path d="M8.5 8.5h.01"></path>
-        </symbol>
-        <symbol id="icon-minus" viewBox="0 0 24 24">
-            <path d="M5 12h14"></path>
-        </symbol>
-        <symbol id="icon-moon" viewBox="0 0 24 24">
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z M14 2v6h6"/>
         </symbol>
         <symbol id="icon-open" viewBox="0 0 24 24">
-            <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"></path>
+            <path d="M3 19V5h6l2 3h10v3 M3 19l3-8h16l-3 8Z"/>
+        </symbol>
+        <symbol id="icon-copy" viewBox="0 0 24 24">
+            <rect x="8" y="8" width="12" height="13" rx="2"/>
+            <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/>
+        </symbol>
+        <symbol id="icon-download" viewBox="0 0 24 24">
+            <path d="M12 3v12 M7 10l5 5 5-5 M4 17v4h16v-4"/>
         </symbol>
         <symbol id="icon-play" viewBox="0 0 24 24">
-            <path d="M5 3v18l15-9Z"></path>
+            <path d="m8 5 11 7-11 7Z"/>
         </symbol>
-        <symbol id="icon-plus" viewBox="0 0 24 24">
-            <path d="M12 5v14"></path>
-            <path d="M5 12h14"></path>
+        <symbol id="icon-fit" viewBox="0 0 24 24">
+            <path d="M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6"/>
         </symbol>
-        <symbol id="icon-print" viewBox="0 0 24 24">
-            <path d="M6 9V2h12v7"></path>
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-            <path d="M6 14h12v8H6z"></path>
-        </symbol>
-        <symbol id="icon-refresh" viewBox="0 0 24 24">
-            <path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"></path>
-            <path d="M3 16v5h5"></path>
-            <path d="M3 12A9 9 0 0 1 18.3 5.6L21 8"></path>
-            <path d="M21 8V3h-5"></path>
+        <symbol id="icon-moon" viewBox="0 0 24 24">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
         </symbol>
         <symbol id="icon-sun" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2"></path>
-            <path d="M12 20v2"></path>
-            <path d="m4.9 4.9 1.4 1.4"></path>
-            <path d="m17.7 17.7 1.4 1.4"></path>
-            <path d="M2 12h2"></path>
-            <path d="M20 12h2"></path>
-            <path d="m6.3 17.7-1.4 1.4"></path>
-            <path d="m19.1 4.9-1.4 1.4"></path>
-        </symbol>
-        <symbol id="icon-trash" viewBox="0 0 24 24">
-            <path d="M3 6h18"></path>
-            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            <path d="M19 6l-1 16H6L5 6"></path>
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2 m0 16v2 M2 12h2 m16 0h2 M5 5l1.5 1.5 m11 11L19 19 M5 19l1.5-1.5 m11-11L19 5"/>
         </symbol>
     </svg>
 
     <header class="app-header">
-        <a class="brand" href="." aria-label="N-Mermaid home">
-            <span class="brand-mark">NM</span>
-            <span class="brand-copy">
-                <strong>N-Mermaid</strong>
-            </span>
-        </a>
-
-        <div class="header-actions">
-            <a class="text-link" href="https://github.com/MohamedElashri/n-mermaid">GitHub</a>
-            <a class="text-link" href="https://mermaid.js.org/intro/">Docs</a>
-            <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">
-                <svg><use id="themeIcon" href="#icon-moon"></use></svg>
-            </button>
+        <div class="frame header-inner">
+            <a class="brand" href=".">
+                <img src="assets/favicon.svg" alt="" width="28" height="28">
+                N-Mermaid
+            </a>
+            <nav class="header-links" aria-label="Resources">
+                <a href="https://mermaid.js.org/intro/">Docs</a>
+                <a href="https://github.com/MohamedElashri/n-mermaid">GitHub</a>
+                <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">
+                    <svg aria-hidden="true"><use id="themeIcon" href="#icon-moon"></use></svg>
+                </button>
+            </nav>
         </div>
     </header>
 
-    <main class="app-shell">
-        <section class="toolbar" aria-label="Diagram controls">
-            <div class="control-group">
-                <label for="exampleSelect">Example</label>
-                <select id="exampleSelect">
-                    <option value="">Choose</option>
+    <main class="frame app-shell">
+        <div class="title-row">
+            <h1>Mermaid editor</h1>
+            <div class="file-actions" role="group" aria-label="Diagram file">
+                <button id="newButton" type="button">
+                    <svg aria-hidden="true"><use href="#icon-file"></use></svg>
+                    New
+                </button>
+                <button id="openButton" type="button">
+                    <svg aria-hidden="true"><use href="#icon-open"></use></svg>
+                    Open file
+                </button>
+                <select id="exampleSelect" aria-label="Load an example">
+                    <option value="">Examples</option>
                 </select>
-            </div>
-
-            <div class="control-group">
-                <label for="themeSelect">Theme</label>
-                <select id="themeSelect">
-                    <option value="auto">Auto</option>
-                    <option value="default">Light</option>
-                    <option value="neutral">Neutral</option>
-                    <option value="forest">Forest</option>
-                    <option value="dark">Dark</option>
-                    <option value="base">Base</option>
-                </select>
-            </div>
-
-            <div class="control-group">
-                <label for="lookSelect">Look</label>
-                <select id="lookSelect">
-                    <option value="neo">Neo</option>
-                    <option value="classic">Classic</option>
-                    <option value="handDrawn">Hand drawn</option>
-                </select>
-            </div>
-
-            <label class="switch">
-                <input id="autoRenderToggle" type="checkbox" checked>
-                <span aria-hidden="true"></span>
-                Auto
-            </label>
-
-            <button class="primary-button" id="renderButton" type="button">
-                <svg><use href="#icon-play"></use></svg>
-                Render
-            </button>
-        </section>
-
-        <section class="workspace">
-            <article class="pane editor-pane">
-                <div class="pane-header">
-                    <div>
-                        <h1>Source</h1>
-                        <p id="sourceStats">0 lines / 0 chars</p>
-                    </div>
-                    <div class="button-row">
-                        <button class="icon-button" id="newButton" type="button" aria-label="New diagram" title="New diagram">
-                            <svg><use href="#icon-file"></use></svg>
-                        </button>
-                        <button class="icon-button" id="openButton" type="button" aria-label="Open file" title="Open file">
-                            <svg><use href="#icon-open"></use></svg>
-                        </button>
-                        <button class="icon-button" id="copySourceButton" type="button" aria-label="Copy source" title="Copy source">
-                            <svg><use href="#icon-copy"></use></svg>
-                        </button>
-                        <button class="icon-button" id="downloadSourceButton" type="button" aria-label="Download source" title="Download source">
-                            <svg><use href="#icon-download"></use></svg>
-                        </button>
-                    </div>
-                </div>
-
-                <textarea id="mermaidInput" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Mermaid source"></textarea>
-                <input id="fileInput" class="visually-hidden" type="file" accept=".mmd,.mermaid,.txt,text/plain">
-            </article>
-
-            <article class="pane preview-pane">
-                <div class="pane-header">
-                    <div>
-                        <h2>Preview</h2>
-                        <p class="status" id="statusBadge" data-state="idle">
-                            <span></span>
-                            <strong id="statusText">Idle</strong>
-                        </p>
-                    </div>
-                    <div class="button-row">
-                        <button class="icon-button" id="zoomOutButton" type="button" aria-label="Zoom out" title="Zoom out">
-                            <span class="zoom-symbol" aria-hidden="true">-</span>
-                        </button>
-                        <span class="zoom-readout" id="zoomLevel">100%</span>
-                        <button class="icon-button" id="zoomInButton" type="button" aria-label="Zoom in" title="Zoom in">
-                            <span class="zoom-symbol" aria-hidden="true">+</span>
-                        </button>
-                        <button class="icon-button" id="fitButton" type="button" aria-label="Fit diagram" title="Fit diagram">
-                            <svg><use href="#icon-fit"></use></svg>
-                        </button>
-                        <button class="icon-button" id="resetZoomButton" type="button" aria-label="Reset zoom" title="Reset zoom">
-                            <svg><use href="#icon-refresh"></use></svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="export-bar">
-                    <button class="secondary-button" id="exportSvgButton" type="button">
-                        <svg><use href="#icon-download"></use></svg>
-                        SVG
-                    </button>
-                    <button class="secondary-button" id="exportPngButton" type="button">
-                        <svg><use href="#icon-image"></use></svg>
-                        PNG
-                    </button>
-                    <button class="secondary-button" id="printButton" type="button">
-                        <svg><use href="#icon-print"></use></svg>
-                        PDF
-                    </button>
-                </div>
-
-                <div class="preview-viewport" id="previewViewport">
-                    <div class="diagram-stage" id="diagramStage">
-                        <div id="mermaidOutput" class="diagram-output" aria-live="polite"></div>
-                    </div>
-                    <div class="empty-preview" id="emptyPreview">No diagram rendered</div>
-                </div>
-
-                <div class="error-panel" id="errorPanel" hidden>
-                    <svg><use href="#icon-alert"></use></svg>
-                    <pre id="errorMessage"></pre>
-                </div>
-            </article>
-        </section>
-    </main>
-
-    <footer class="app-footer">
-        <div class="footer-inner">
-            <div class="footer-credit">
-                <span>Developed by</span>
-                <a class="footer-author" href="https://melashri.net">Mohamed Elashri</a>
-            </div>
-            <div class="footer-meta">
-                <span id="runtimeVersion" class="runtime-pill">Mermaid runtime</span>
-                <a href="https://github.com/MohamedElashri/n-mermaid">GitHub</a>
-                <a href="https://mermaid.js.org/intro/">Mermaid docs</a>
+                <input id="fileInput" type="file" accept=".mmd,.mermaid,.txt,text/plain" hidden>
             </div>
         </div>
+
+        <div class="workspace">
+            <section class="pane editor-pane" aria-labelledby="sourceHeading">
+                <div class="pane-bar">
+                    <h2 id="sourceHeading">Source</h2>
+                    <div class="pane-actions">
+                        <button id="copySourceButton" type="button">
+                            <svg aria-hidden="true"><use href="#icon-copy"></use></svg>
+                            Copy
+                        </button>
+                        <button id="downloadSourceButton" type="button" aria-label="Save source as .mmd" title="Save source as .mmd (Ctrl/⌘ + S)">
+                            <svg aria-hidden="true"><use href="#icon-download"></use></svg>
+                            Save .mmd
+                        </button>
+                    </div>
+                </div>
+
+                <div class="editor-body">
+                    <pre id="lineNumbers" aria-hidden="true">1</pre>
+                    <textarea id="mermaidInput" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off"
+                        aria-label="Mermaid source" placeholder="Enter Mermaid source"></textarea>
+                </div>
+
+                <div class="pane-bar pane-footer">
+                    <span id="sourceStats" class="source-stats"></span>
+                    <div class="pane-actions">
+                        <label class="live-control" title="Render automatically as you edit">
+                            <input id="autoRenderToggle" type="checkbox" checked>
+                            Live
+                        </label>
+                        <button class="primary-button" id="renderButton" type="button" title="Render diagram (Ctrl/⌘ + Enter)" aria-keyshortcuts="Control+Enter Meta+Enter">
+                            <svg aria-hidden="true"><use href="#icon-play"></use></svg>
+                            Render
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="pane preview-pane" aria-labelledby="previewHeading">
+                <div class="pane-bar">
+                    <div class="preview-heading">
+                        <h2 id="previewHeading">Preview</h2>
+                        <span class="status" id="statusBadge" data-state="idle" role="status"></span>
+                    </div>
+                    <div class="pane-actions diagram-options">
+                        <label for="themeSelect">Theme</label>
+                        <select id="themeSelect">
+                            <option value="auto">Auto</option>
+                            <option value="default">Light</option>
+                            <option value="neutral">Neutral</option>
+                            <option value="forest">Forest</option>
+                            <option value="dark">Dark</option>
+                            <option value="base">Base</option>
+                        </select>
+                        <label for="lookSelect">Look</label>
+                        <select id="lookSelect">
+                            <option value="classic">Classic</option>
+                            <option value="neo">Neo</option>
+                            <option value="handDrawn">Hand drawn</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="preview-viewport" id="previewViewport" tabindex="0" role="region" aria-label="Diagram canvas">
+                    <div class="diagram-stage">
+                        <div id="mermaidOutput"></div>
+                    </div>
+                    <div class="empty-preview" id="emptyPreview" hidden>No diagram to preview</div>
+                </div>
+
+                <pre class="error-panel" id="errorMessage" hidden></pre>
+
+                <div class="pane-bar pane-footer">
+                    <div class="pane-actions zoom-controls" role="group" aria-label="Preview zoom">
+                        <button class="icon-button zoom-step" id="zoomOutButton" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+                        <button class="zoom-readout" id="resetZoomButton" type="button" aria-label="Reset zoom to 100%" title="Reset zoom to 100%">100%</button>
+                        <button class="icon-button zoom-step" id="zoomInButton" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+                        <button class="icon-button fit-button" id="fitButton" type="button" aria-label="Fit diagram" title="Fit diagram">
+                            <svg aria-hidden="true"><use href="#icon-fit"></use></svg>
+                        </button>
+                    </div>
+                    <div class="pane-actions export-actions" role="group" aria-label="Export diagram">
+                        <span aria-hidden="true">Export</span>
+                        <button id="exportSvgButton" type="button" aria-label="Export SVG" disabled>SVG</button>
+                        <button id="exportPngButton" type="button" aria-label="Export PNG" disabled>PNG</button>
+                        <button id="printButton" type="button" aria-label="Print or save as PDF" title="Print or save as PDF" disabled>PDF</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="frame app-footer">
+        <span id="runtimeVersion"></span>
+        <a href="https://melashri.net">Mohamed Elashri</a>
     </footer>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="toast" class="toast" role="status"></div>
 </body>
 </html>

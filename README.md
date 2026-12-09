@@ -4,7 +4,7 @@ N-Mermaid is a static, browser-only Mermaid editor and viewer. It renders diagra
 
 ## Features
 
-- Self-hosted Mermaid runtime pinned to `11.15.0`
+- Self-hosted Mermaid runtime pinned to `12.4.1`
 - Live or manual rendering
 - Mermaid theme and look controls
 - Built-in examples for common diagram types
@@ -32,7 +32,7 @@ The app is ready for GitHub Pages because it is plain HTML, CSS, and JavaScript.
 
 The only vendored JavaScript runtime is Mermaid:
 
-- `assets/js/vendor/mermaid.min.js` - Mermaid `11.15.0`
+- `assets/js/vendor/mermaid.min.js` - Mermaid `12.4.1`
 
 The UI and export logic are implemented in:
 

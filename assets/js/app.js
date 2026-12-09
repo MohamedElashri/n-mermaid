@@ -1,7 +1,7 @@
 (function () {
     "use strict";
 
-    var MERMAID_VERSION = "11.15.0";
+    var MERMAID_VERSION = "12.4.1";
     var STORAGE = {
         source: "n-mermaid.source",
         theme: "n-mermaid.theme",
@@ -11,14 +11,10 @@
     };
 
     var DEFAULT_SOURCE = "flowchart TD\n" +
-        "    Start([Start]) --> Decide{Need a diagram?}\n" +
-        "    Decide -->|Yes| Draft[Write Mermaid source]\n" +
-        "    Draft --> Render[Render preview]\n" +
-        "    Render --> Export{Export?}\n" +
-        "    Export -->|SVG| Svg[Download SVG]\n" +
-        "    Export -->|PNG| Png[Download PNG]\n" +
-        "    Export -->|PDF| Pdf[Print to PDF]\n" +
-        "    Decide -->|No| Done([Done])\n";
+        "  A[Push commit] --> B{Tests pass?}\n" +
+        "  B -->|Yes| C[Merge pull request]\n" +
+        "  B -->|No| D[Fix failures]\n" +
+        "  D --> A\n";
 
     var EXAMPLES = [
         {
@@ -102,18 +98,16 @@
 
     var state = {
         renderId: 0,
-        source: DEFAULT_SOURCE,
+        lineCount: 0,
         zoom: 1,
         autoFit: true,
         isDark: false,
         autoRender: true,
         diagramTheme: "auto",
-        look: "neo",
+        look: "classic",
         toastTimer: 0,
         renderTimer: 0,
-        fitTimer: 0,
-        hasRendered: false,
-        renderedSvg: ""
+        fitTimer: 0
     };
 
     var els = {};
@@ -148,19 +142,16 @@
         els.downloadSourceButton = document.getElementById("downloadSourceButton");
         els.fileInput = document.getElementById("fileInput");
         els.input = document.getElementById("mermaidInput");
+        els.lineNumbers = document.getElementById("lineNumbers");
         els.sourceStats = document.getElementById("sourceStats");
         els.statusBadge = document.getElementById("statusBadge");
-        els.statusText = document.getElementById("statusText");
         els.zoomOutButton = document.getElementById("zoomOutButton");
         els.zoomInButton = document.getElementById("zoomInButton");
         els.fitButton = document.getElementById("fitButton");
         els.resetZoomButton = document.getElementById("resetZoomButton");
-        els.zoomLevel = document.getElementById("zoomLevel");
         els.previewViewport = document.getElementById("previewViewport");
-        els.diagramStage = document.getElementById("diagramStage");
         els.output = document.getElementById("mermaidOutput");
         els.emptyPreview = document.getElementById("emptyPreview");
-        els.errorPanel = document.getElementById("errorPanel");
         els.errorMessage = document.getElementById("errorMessage");
         els.exportSvgButton = document.getElementById("exportSvgButton");
         els.exportPngButton = document.getElementById("exportPngButton");
@@ -185,15 +176,14 @@
         state.diagramTheme = localStorage.getItem(STORAGE.diagramTheme) || "auto";
         els.themeSelect.value = state.diagramTheme;
 
-        state.look = localStorage.getItem(STORAGE.look) || "neo";
+        state.look = localStorage.getItem(STORAGE.look) || "classic";
         els.lookSelect.value = state.look;
 
         var storedAuto = localStorage.getItem(STORAGE.autoRender);
         state.autoRender = storedAuto === null ? true : storedAuto === "true";
         els.autoRenderToggle.checked = state.autoRender;
 
-        state.source = readHashSource() || localStorage.getItem(STORAGE.source) || DEFAULT_SOURCE;
-        els.input.value = state.source;
+        els.input.value = readHashSource() || (localStorage.getItem(STORAGE.source) ?? DEFAULT_SOURCE);
     }
 
     function wireEvents() {
@@ -210,7 +200,7 @@
                 return item.id === els.exampleSelect.value;
             });
             if (!example) return;
-            setSource(example.source, true);
+            setSource(example.source);
             els.exampleSelect.value = "";
         });
 
@@ -229,7 +219,8 @@
         els.autoRenderToggle.addEventListener("change", function () {
             state.autoRender = els.autoRenderToggle.checked;
             localStorage.setItem(STORAGE.autoRender, String(state.autoRender));
-            if (state.autoRender) scheduleRender(0);
+            window.clearTimeout(state.renderTimer);
+            if (state.autoRender) renderDiagram();
         });
 
         els.renderButton.addEventListener("click", function () {
@@ -237,18 +228,22 @@
         });
 
         els.input.addEventListener("input", function () {
-            state.source = els.input.value;
-            localStorage.setItem(STORAGE.source, state.source);
+            localStorage.setItem(STORAGE.source, els.input.value);
             updateSourceStats();
-            if (state.autoRender) {
-                scheduleRender(420);
-            } else {
-                setStatus("idle", "Changed");
-            }
+            state.renderId += 1;
+            els.errorMessage.hidden = true;
+            setStatus("idle", state.autoRender ? "Pending" : "Changes pending");
+            if (state.autoRender) scheduleRender(420);
         });
 
+        els.input.addEventListener("scroll", function () {
+            els.lineNumbers.scrollTop = els.input.scrollTop;
+        });
         els.input.addEventListener("keydown", handleEditorKeys);
-        els.newButton.addEventListener("click", function () { setSource(DEFAULT_SOURCE, true); });
+        els.newButton.addEventListener("click", function () {
+            setSource("");
+            els.input.focus();
+        });
         els.openButton.addEventListener("click", function () { els.fileInput.click(); });
         els.copySourceButton.addEventListener("click", copySource);
         els.downloadSourceButton.addEventListener("click", downloadSource);
@@ -291,7 +286,7 @@
     }
 
     function updateRuntimeVersion() {
-        els.runtimeVersion.textContent = "Mermaid runtime " + MERMAID_VERSION;
+        els.runtimeVersion.textContent = "Mermaid " + MERMAID_VERSION;
     }
 
     function prefersDark() {
@@ -310,34 +305,49 @@
 
     function resolveDiagramTheme() {
         if (state.diagramTheme === "auto") {
-            return state.isDark ? "dark" : "default";
+            return state.isDark ? "dark" : "base";
         }
         return state.diagramTheme;
     }
 
     function getMermaidConfig() {
-        return {
+        var config = {
             startOnLoad: false,
             securityLevel: "strict",
             theme: resolveDiagramTheme(),
             look: state.look,
-            fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
+            fontFamily: "system-ui, sans-serif",
             deterministicIds: true
         };
+        if (state.diagramTheme === "auto" && !state.isDark) {
+            config.themeVariables = {
+                primaryColor: "#e5ebfd",
+                primaryTextColor: "#20294b",
+                primaryBorderColor: "#6379ca",
+                lineColor: "#596071",
+                edgeLabelBackground: "#f2f3f5"
+            };
+        }
+        return config;
     }
 
-    function setSource(source, shouldRender) {
-        state.source = source;
+    function setSource(source) {
         els.input.value = source;
+        els.input.scrollTop = els.input.scrollLeft = 0;
         localStorage.setItem(STORAGE.source, source);
         updateSourceStats();
-        if (shouldRender) renderDiagram();
+        renderDiagram();
     }
 
     function updateSourceStats() {
-        var text = els.input.value;
-        var lines = text.length ? text.split(/\r\n|\r|\n/).length : 0;
-        els.sourceStats.textContent = lines + " lines / " + text.length + " chars";
+        var lines = els.input.value.split("\n").length;
+        if (lines === state.lineCount) return;
+        state.lineCount = lines;
+        els.lineNumbers.textContent = Array.from({ length: lines }, function (_, index) {
+            return index + 1;
+        }).join("\n");
+        els.lineNumbers.scrollTop = els.input.scrollTop;
+        els.sourceStats.textContent = lines + (lines === 1 ? " line" : " lines");
     }
 
     function scheduleRender(delay) {
@@ -352,16 +362,16 @@
     }
 
     async function renderDiagram() {
+        window.clearTimeout(state.renderTimer);
         var source = els.input.value.trim();
         var renderId = ++state.renderId;
+        els.errorMessage.hidden = true;
 
         if (!source) {
-            state.renderedSvg = "";
-            els.output.innerHTML = "";
+            els.output.replaceChildren();
             els.emptyPreview.hidden = false;
-            els.errorPanel.hidden = true;
             updateExportButtons(false);
-            setStatus("idle", "Empty");
+            setStatus("idle", "");
             return;
         }
 
@@ -371,20 +381,17 @@
         }
 
         setStatus("rendering", "Rendering");
-        els.errorPanel.hidden = true;
 
         try {
             window.mermaid.initialize(getMermaidConfig());
             var result = await window.mermaid.render("n-mermaid-diagram-" + Date.now() + "-" + renderId, source);
             if (renderId !== state.renderId) return;
 
-            state.renderedSvg = result.svg;
             els.output.innerHTML = result.svg;
             normalizeSvg();
             els.emptyPreview.hidden = true;
             updateExportButtons(true);
             setStatus("ready", "Ready");
-            state.hasRendered = true;
 
             requestAnimationFrame(function () {
                 if (state.autoFit) {
@@ -421,14 +428,15 @@
 
     function setStatus(stateName, text) {
         els.statusBadge.dataset.state = stateName;
-        els.statusText.textContent = text;
+        els.statusBadge.textContent = text;
     }
 
     function setError(message) {
-        setStatus("error", "Error");
+        setStatus("error", "Render failed");
         els.errorMessage.textContent = message;
-        els.errorPanel.hidden = false;
+        els.errorMessage.hidden = false;
         updateExportButtons(Boolean(getRenderedSvg()));
+        scheduleAutoFit();
     }
 
     function updateExportButtons(enabled) {
@@ -438,11 +446,6 @@
     }
 
     function handleEditorKeys(event) {
-        if (event.key === "Tab") {
-            event.preventDefault();
-            insertAtCursor("    ");
-        }
-
         if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
             event.preventDefault();
             renderDiagram();
@@ -452,15 +455,6 @@
             event.preventDefault();
             downloadSource();
         }
-    }
-
-    function insertAtCursor(text) {
-        var start = els.input.selectionStart;
-        var end = els.input.selectionEnd;
-        var value = els.input.value;
-        els.input.value = value.slice(0, start) + text + value.slice(end);
-        els.input.selectionStart = els.input.selectionEnd = start + text.length;
-        els.input.dispatchEvent(new Event("input"));
     }
 
     function changeZoom(delta) {
@@ -481,8 +475,8 @@
         }
 
         var dimensions = getSvgBox(svg);
-        var viewportWidth = Math.max(els.previewViewport.clientWidth - 64, 120);
-        var viewportHeight = Math.max(els.previewViewport.clientHeight - 64, 120);
+        var viewportWidth = Math.max(els.previewViewport.clientWidth - 48, 1);
+        var viewportHeight = Math.max(els.previewViewport.clientHeight - 48, 1);
         var scaleX = viewportWidth / Math.max(dimensions.width, 1);
         var scaleY = viewportHeight / Math.max(dimensions.height, 1);
         state.zoom = clamp(Math.min(scaleX, scaleY, 1.8), 0.25, 4);
@@ -496,7 +490,7 @@
             svg.style.width = Math.ceil(dimensions.width * state.zoom) + "px";
             svg.style.height = Math.ceil(dimensions.height * state.zoom) + "px";
         }
-        els.zoomLevel.textContent = Math.round(state.zoom * 100) + "%";
+        els.resetZoomButton.textContent = Math.round(state.zoom * 100) + "%";
     }
 
     function getRenderedSvg() {
@@ -536,42 +530,29 @@
         }
     }
 
-    function exportPng() {
+    async function exportPng() {
         try {
             var payload = serializeCurrentSvg();
-            var svgBlob = new Blob([payload.source], { type: "image/svg+xml;charset=utf-8" });
-            var url = URL.createObjectURL(svgBlob);
             var image = new Image();
+            // A data URL keeps Mermaid's embedded HTML labels readable by the canvas.
+            image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(payload.source);
+            await image.decode();
 
-            image.onload = function () {
-                var scale = Math.min(2, 8192 / Math.max(payload.width, payload.height, 1));
-                var canvas = document.createElement("canvas");
-                canvas.width = Math.max(Math.ceil(payload.width * scale), 1);
-                canvas.height = Math.max(Math.ceil(payload.height * scale), 1);
-                var context = canvas.getContext("2d");
-                context.fillStyle = getExportBackground();
-                context.fillRect(0, 0, canvas.width, canvas.height);
-                context.drawImage(image, 0, 0, canvas.width, canvas.height);
-                URL.revokeObjectURL(url);
-
-                canvas.toBlob(function (blob) {
-                    if (!blob) {
-                        showToast("PNG export failed");
-                        return;
-                    }
-                    downloadBlob(blob, "mermaid-diagram.png");
-                    showToast("PNG exported");
-                }, "image/png", 1);
-            };
-
-            image.onerror = function () {
-                URL.revokeObjectURL(url);
-                showToast("PNG export failed");
-            };
-
-            image.src = url;
-        } catch (error) {
-            showToast(error.message || String(error));
+            var scale = Math.min(2, 8192 / Math.max(payload.width, payload.height, 1));
+            var canvas = document.createElement("canvas");
+            canvas.width = Math.max(Math.ceil(payload.width * scale), 1);
+            canvas.height = Math.max(Math.ceil(payload.height * scale), 1);
+            canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(function (blob) {
+                if (!blob) {
+                    showToast("PNG export failed");
+                    return;
+                }
+                downloadBlob(blob, "mermaid-diagram.png");
+                showToast("PNG exported");
+            }, "image/png");
+        } catch (_error) {
+            showToast("PNG export failed");
         }
     }
 
@@ -610,6 +591,9 @@
         clone.setAttribute("viewBox", [box.x, box.y, box.width, box.height].join(" "));
         clone.setAttribute("width", String(Math.ceil(box.width)));
         clone.setAttribute("height", String(Math.ceil(box.height)));
+        clone.style.removeProperty("width");
+        clone.style.removeProperty("height");
+        clone.style.removeProperty("max-width");
         clone.style.background = getExportBackground();
 
         var background = document.createElementNS("http://www.w3.org/2000/svg", "rect");
@@ -653,7 +637,7 @@
 
         var reader = new FileReader();
         reader.onload = function () {
-            setSource(String(reader.result || ""), true);
+            setSource(String(reader.result || ""));
             els.fileInput.value = "";
             showToast("File loaded");
         };

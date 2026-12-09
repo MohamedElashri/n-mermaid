@@ -1,0 +1,82 @@
+name: Update dependencies
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-updates
+
+jobs:
+  update:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dependency: [mermaid, actions]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Update workflow dependencies
+        if: matrix.dependency == 'actions'
+        id: sanad
+        uses: MohamedElashri/sanad@v1.1.0
+        with:
+          mode: update
+          write: 'true'
+
+      - name: Update the Mermaid bundle
+        if: matrix.dependency == 'mermaid'
+        id: mermaid
+        shell: bash
+        run: |
+          metadata=$(curl -fsSL --retry 3 --max-time 60 https://registry.npmjs.org/mermaid/latest)
+          version=$(jq -er '.version | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' <<< "$metadata")
+          current=$(sed -nE 's/^    var MERMAID_VERSION = "([0-9.]+)";$/\1/p' assets/js/app.js)
+          test -n "$current"
+          if [[ "$current" == "$version" || "$(printf '%s\n' "$current" "$version" | sort -V | tail -n 1)" != "$version" ]]; then
+            exit 0
+          fi
+
+          archive="$RUNNER_TEMP/mermaid.tgz"
+          bundle="$RUNNER_TEMP/mermaid.js"
+          curl -fsSL --retry 3 --max-time 120 "https://registry.npmjs.org/mermaid/-/mermaid-$version.tgz" -o "$archive"
+          expected=$(jq -er '.dist.integrity' <<< "$metadata")
+          actual="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
+          test "$actual" = "$expected"
+          tar -xOzf "$archive" package/dist/mermaid.min.js > "$bundle"
+          node --check "$bundle"
+
+          mv "$bundle" assets/js/vendor/mermaid.min.js
+          sed -i "s/${current//./[.]}/$version/g" assets/js/app.js README.md assets/js/vendor/README.md
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check update PR credentials
+        if: steps.sanad.outputs.changed == 'true' || steps.mermaid.outputs.version != ''
+        env:
+          SANAD_TOKEN: ${{ secrets.SANAD_TOKEN }}
+        run: |
+          if [[ -z "$SANAD_TOKEN" ]]; then
+            echo "::error::Set SANAD_TOKEN with Contents, Workflows, and Pull requests write access to this repository."
+            exit 1
+          fi
+
+      - name: Open or refresh update PR
+        if: steps.sanad.outputs.changed == 'true' || steps.mermaid.outputs.version != ''
+        uses: peter-evans/create-pull-request@v8.1.3
+        with:
+          token: ${{ secrets.SANAD_TOKEN }}
+          branch: dependencies/${{ matrix.dependency }}
+          delete-branch: true
+          commit-message: 'chore(deps): update ${{ matrix.dependency }}'
+          title: 'chore(deps): update ${{ matrix.dependency }}'
+          body-path: ${{ steps.sanad.outputs.pr-body-path }}
+          body: |
+            Updates the self-hosted Mermaid runtime to ${{ steps.mermaid.outputs.version }}.
